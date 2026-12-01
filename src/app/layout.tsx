@@ -85,13 +85,6 @@ export const metadata: Metadata = {
 
     images: [
       {
-        url: `${siteUrl}/assets/logo/social-share-logo.png`,
-        width: 600,
-        height: 600,
-        alt: "Saviora – Personal Finance & Budget Tracker",
-        type: "image/png",
-      },
-      {
         url: `${siteUrl}/images/og-image.png`,
         width: 1200,
         height: 630,
@@ -106,8 +99,9 @@ export const metadata: Metadata = {
     title: "Saviora – Personal Finance & Budget Tracker",
     description:
       "Manage your money with Saviora. Track income and expenses, plan monthly budgets, monitor savings goals, and understand your finances in one place.",
-    images: [`${siteUrl}/assets/logo/social-share-logo.png`],
-    creator: "@Saviora",
+    images: [`${siteUrl}/images/og-image.png`],
+    site: "@SavioraOfficial",
+    creator: "@SavioraOfficial",
   },
 
   icons: {
