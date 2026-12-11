@@ -4,15 +4,15 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Play, CheckCircle2, ShieldCheck, X, Sparkles } from "lucide-react";
-import heroMobileImg from "@/assets/hero/Saviora-mobile-screen.png";
-import heroLaptopImg from "@/assets/hero/Saviora_Financial_Dashboard_1.png.png";
+import heroMobileImg from "@/assets/hero/saviora-mobile-ss.png";
+import heroLaptopImg from "@/assets/hero/saviora-laptop-screen-2.png";
 import googlePlayBadgeImg from "@/assets/hero/google-play.png";
 
 export function Hero() {
   const [isDemoOpen, setIsDemoOpen] = useState(false);
 
   return (
-    <section className="relative pt-32 sm:pt-36 lg:pt-38 pb-16 lg:pb-24 overflow-hidden bg-white dark:bg-slate-950">
+    <section className="relative pt-28 sm:pt-32 lg:pt-32 pb-14 lg:pb-20 overflow-hidden bg-white dark:bg-slate-950">
 
       {/* Subtle Background Radial Glow */}
       <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden z-0">
@@ -110,44 +110,74 @@ export function Hero() {
           {/* ==================================================== */}
           {/* RIGHT COLUMN: Mobile + Laptop Devices Smart View */}
           {/* ==================================================== */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="lg:col-span-7 xl:col-span-7 relative flex items-center justify-center lg:justify-end mt-8 lg:mt-0 lg:pl-6 xl:pl-8"
-          >
-            {/* Soft Organic Green Blob Backdrop */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-[40%] -translate-y-[48%] w-[320px] sm:w-[460px] md:w-[540px] lg:w-[500px] xl:w-[580px] h-[300px] sm:h-[400px] md:h-[460px] lg:h-[430px] xl:h-[490px] bg-gradient-to-tr from-emerald-100/70 via-emerald-50/50 to-transparent dark:from-emerald-950/40 dark:via-emerald-900/20 dark:to-transparent rounded-[50px] sm:rounded-[80px] lg:rounded-[90px] rotate-[-6deg] pointer-events-none -z-0" />
+          <div className="lg:col-span-7 xl:col-span-7 relative flex items-center justify-center lg:justify-end mt-6 lg:mt-0 lg:pl-4 xl:pl-6">
+            {/* Soft Airy Radial Emerald Backdrop Glow */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] sm:w-[520px] md:w-[620px] lg:w-[580px] xl:w-[700px] h-[300px] sm:h-[440px] md:h-[520px] lg:h-[480px] xl:h-[560px] bg-[radial-gradient(ellipse_65%_60%_at_55%_50%,rgba(34,197,94,0.14),rgba(238,146,41,0.06)_55%,transparent_80%)] dark:bg-[radial-gradient(ellipse_65%_60%_at_55%_50%,rgba(34,197,94,0.18),rgba(238,146,41,0.06)_55%,transparent_80%)] pointer-events-none -z-0"
+            />
 
-            {/* Devices Composite Row */}
-            <div className="relative z-10 flex items-center justify-center lg:justify-end">
-              {/* Foreground: Mobile Phone Screen */}
-              <div className="relative z-20 w-[115px] sm:w-[160px] md:w-[190px] lg:w-[170px] xl:w-[215px] 2xl:w-[230px] flex-shrink-0 -mr-3 sm:-mr-4 md:-mr-5 lg:-mr-4 xl:-mr-5 drop-shadow-[0_20px_35px_rgba(0,0,0,0.18)]">
-                <Image
-                  src={heroMobileImg}
-                  alt="Saviora Android mobile app displaying monthly balance, income, expenses, savings goals, and financial health score"
-                  width={887}
-                  height={1774}
-                  sizes="(max-width: 640px) 115px, (max-width: 768px) 160px, (max-width: 1024px) 190px, (max-width: 1280px) 170px, 230px"
-                  priority
-                  className="w-full h-auto object-contain select-none pointer-events-none"
-                />
-              </div>
-
-              {/* Background / Right: Laptop Financial Dashboard - Crystal Sharp Natural View */}
-              <div className="relative z-10 w-[245px] sm:w-[370px] md:w-[450px] lg:w-[420px] xl:w-[530px] 2xl:w-[570px] flex-shrink-0 drop-shadow-[0_25px_45px_rgba(0,0,0,0.16)] dark:drop-shadow-[0_25px_45px_rgba(0,0,0,0.45)]">
+            {/* Anchored Composite Stage: Laptop Primary + Angled Foreground Phone */}
+            <div className="relative z-10 w-full max-w-[380px] sm:max-w-[540px] md:max-w-[640px] lg:max-w-[600px] xl:max-w-[720px] 2xl:max-w-[780px] mx-auto lg:ml-auto lg:mr-0">
+              {/* Step 1 — Right-to-Left Smooth Entrance: Laptop Financial Dashboard */}
+              <motion.div
+                initial={{ opacity: 0, x: 110, y: 12, scale: 0.96 }}
+                animate={{ opacity: 1, x: 0, y: 0, scale: 1 }}
+                whileHover={{
+                  x: -4,
+                  y: -5,
+                  scale: 1.015,
+                  transition: { type: "spring", stiffness: 240, damping: 20 },
+                }}
+                transition={{
+                  duration: 0.9,
+                  delay: 0.15,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="relative z-10 w-full drop-shadow-[0_28px_45px_rgba(15,23,42,0.16)] dark:drop-shadow-[0_28px_45px_rgba(0,0,0,0.48)] will-change-transform cursor-pointer"
+              >
                 <Image
                   src={heroLaptopImg}
                   alt="Saviora web dashboard showing income vs expenses chart, monthly budget progress, recent transactions, and savings goals"
-                  width={1491}
-                  height={1055}
-                  sizes="(max-width: 640px) 245px, (max-width: 768px) 370px, (max-width: 1024px) 450px, (max-width: 1280px) 420px, 570px"
+                  width={2272}
+                  height={1806}
+                  sizes="(max-width: 640px) 380px, (max-width: 768px) 540px, (max-width: 1024px) 640px, (max-width: 1280px) 600px, 760px"
                   priority
                   className="w-full h-auto object-contain select-none pointer-events-none"
                 />
-              </div>
+              </motion.div>
+
+              {/* Step 2 — Foreground Phone: Angled Cleanly Above Left Laptop Trackpad */}
+              <motion.div
+                initial={{ opacity: 0, y: 28, x: -14, rotate: -13, scale: 0.94 }}
+                animate={{ opacity: 1, y: 0, x: 0, rotate: -9, scale: 1 }}
+                whileHover={{
+                  y: -8,
+                  rotate: -6,
+                  scale: 1.03,
+                  transition: { type: "spring", stiffness: 260, damping: 18 },
+                }}
+                transition={{
+                  duration: 0.8,
+                  delay: 0.4,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+                className="absolute z-20 left-[-5%] sm:left-[-9.5%] bottom-[13%] w-[38%] drop-shadow-[0_22px_34px_rgba(15,23,42,0.24)] dark:drop-shadow-[0_22px_34px_rgba(0,0,0,0.58)] will-change-transform cursor-pointer"
+              >
+                <Image
+                  src={heroMobileImg}
+                  alt="Saviora Android mobile app displaying monthly balance, income, expenses, savings goals, and financial health score"
+                  width={1752}
+                  height={2336}
+                  sizes="(max-width: 640px) 145px, (max-width: 768px) 205px, (max-width: 1024px) 245px, (max-width: 1280px) 230px, 295px"
+                  priority
+                  className="w-full h-auto object-contain select-none pointer-events-none"
+                />
+              </motion.div>
             </div>
-          </motion.div>
+          </div>
 
         </div>
       </div>
