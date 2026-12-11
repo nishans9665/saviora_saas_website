@@ -3,10 +3,16 @@ import type { Metadata } from "next";
 import { ComingSoon } from "@/components/ui/ComingSoon";
 
 export const metadata: Metadata = {
-  title: "Coming Soon - Saviora",
+  title: {
+    absolute: "Coming Soon | Saviora",
+  },
   description: "Exciting new features and pages are coming soon to Saviora.",
   alternates: {
-    canonical: "/coming-soon",
+    canonical: "https://saviora.app/coming-soon",
+  },
+  robots: {
+    index: false,
+    follow: true,
   },
 };
 

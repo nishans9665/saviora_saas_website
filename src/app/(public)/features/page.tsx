@@ -7,11 +7,13 @@ import { SmartFeatures } from "@/components/sections/SmartFeatures";
 import { FinalCTA } from "@/components/sections/FinalCTA";
 
 export const metadata: Metadata = {
-  title: "Features - Personal Finance & Budget Tracker | Saviora",
+  title: {
+    absolute: "Features - Personal Finance & Budget Tracker | Saviora",
+  },
   description:
     "Explore Saviora features: smart expense tracking, interactive budget planning, savings goals, cash flow projections, and data security.",
   alternates: {
-    canonical: "/features",
+    canonical: "https://saviora.app/features",
   },
   openGraph: {
     title: "Features | Saviora",

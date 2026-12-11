@@ -31,17 +31,27 @@ const nextConfig: NextConfig = {
           },
         ],
         destination: "https://saviora.app/:path*",
-        permanent: true,
+        statusCode: 301,
       },
       {
         source: "/terms",
         destination: "/terms-and-conditions",
-        permanent: true,
+        statusCode: 301,
       },
       {
         source: "/privacy",
         destination: "/privacy-policy",
-        permanent: true,
+        statusCode: 301,
+      },
+      {
+        source: "/recurring-transactions",
+        destination: "/features/recurring-transactions",
+        statusCode: 301,
+      },
+      {
+        source: "/free-tools/salary-and-tax-tools",
+        destination: "/free-tools/salary-tax-calculators",
+        statusCode: 301,
       },
     ];
   },

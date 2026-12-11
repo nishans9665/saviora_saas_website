@@ -19,22 +19,61 @@ import {
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = {
-  title: "Blog & Financial Insights | Saviora",
-  description:
-    "Actionable personal finance strategies, budgeting guides, expense tracking tips, and wealth building insights from Saviora.",
-  alternates: {
-    canonical: "/blog",
-  },
-  openGraph: {
-    title: "Blog & Financial Insights | Saviora",
-    description:
-      "Actionable personal finance strategies, budgeting guides, expense tracking tips, and wealth building insights from Saviora.",
-    url: "https://saviora.app/blog",
-    siteName: "Saviora",
-    type: "website",
-  },
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | undefined }>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const hasFilterParams = Boolean(sp.category?.trim() || sp.search?.trim());
+  const baseTitle = "Blog & Financial Insights | Saviora";
+  const baseDescription =
+    "Actionable personal finance strategies, budgeting guides, expense tracking tips, and wealth building insights from Saviora.";
+
+  return {
+    title: {
+      absolute: baseTitle,
+    },
+    description: baseDescription,
+    alternates: {
+      canonical: "https://saviora.app/blog",
+    },
+    robots: hasFilterParams
+      ? {
+          index: false,
+          follow: true,
+          googleBot: {
+            index: false,
+            follow: true,
+          },
+        }
+      : {
+          index: true,
+          follow: true,
+        },
+    openGraph: {
+      title: baseTitle,
+      description: baseDescription,
+      url: "https://saviora.app/blog",
+      siteName: "Saviora",
+      type: "website",
+      images: [
+        {
+          url: "https://saviora.app/images/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: "Saviora Blog & Financial Insights",
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: baseTitle,
+      description: baseDescription,
+      images: ["https://saviora.app/images/og-image.png"],
+    },
+  };
+}
 
 const jsonLdData = [
   {
@@ -172,6 +211,7 @@ export default async function BlogPage({
                   <Link
                     key={c.id}
                     href={`/blog?category=${c.slug}`}
+                    rel="nofollow"
                     className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                       isActive
                         ? "bg-primary-600 text-white shadow-sm"

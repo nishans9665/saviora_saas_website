@@ -5,10 +5,12 @@ import { Sparkles, CheckCircle2, ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
-  title: "Changelog - Saviora",
+  title: {
+    absolute: "Changelog | Saviora",
+  },
   description: "See the latest updates, features, and fixes released for Saviora.",
   alternates: {
-    canonical: "/changelog",
+    canonical: "https://saviora.app/changelog",
   },
 };
 
