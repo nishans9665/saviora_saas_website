@@ -85,13 +85,6 @@ export const metadata: Metadata = {
 
     images: [
       {
-        url: `${siteUrl}/assets/logo/social-share-logo.png`,
-        width: 600,
-        height: 600,
-        alt: "Saviora – Personal Finance & Budget Tracker",
-        type: "image/png",
-      },
-      {
         url: `${siteUrl}/images/og-image.png`,
         width: 1200,
         height: 630,
@@ -106,26 +99,22 @@ export const metadata: Metadata = {
     title: "Saviora – Personal Finance & Budget Tracker",
     description:
       "Manage your money with Saviora. Track income and expenses, plan monthly budgets, monitor savings goals, and understand your finances in one place.",
-    images: [`${siteUrl}/assets/logo/social-share-logo.png`],
-    creator: "@Saviora",
+    images: [`${siteUrl}/images/og-image.png`],
+    site: "@SavioraOfficial",
+    creator: "@SavioraOfficial",
   },
 
   icons: {
     icon: [
+      { url: "/favicon.ico", sizes: "32x32 48x48", type: "image/x-icon" },
       { url: "/favicon-48x48.png", sizes: "48x48", type: "image/png" },
       { url: "/favicon-96x96.png", sizes: "96x96", type: "image/png" },
       { url: "/favicon.png", sizes: "32x32", type: "image/png" },
       { url: "/favicon.svg", type: "image/svg+xml" },
     ],
-    shortcut: ["/favicon.ico", "/favicon-48x48.png"],
+    shortcut: "/favicon.ico",
     apple: [
       { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
-    ],
-    other: [
-      {
-        rel: "apple-touch-icon-precomposed",
-        url: "/apple-touch-icon.png",
-      },
     ],
   },
 
@@ -212,12 +201,6 @@ export default function RootLayout({
         />
         <link rel="dns-prefetch" href="https://cloud.saviora.app" />
         <link rel="preconnect" href="https://cloud.saviora.app" crossOrigin="anonymous" />
-        {/* Google Search Favicon Crawler requirements */}
-        <link rel="icon" href="/favicon-48x48.png" sizes="48x48" type="image/png" />
-        <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png" />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="shortcut icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
       </head>
       <body className="min-h-full flex flex-col bg-background text-foreground" suppressHydrationWarning>
         {children}

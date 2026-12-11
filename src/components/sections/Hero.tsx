@@ -67,7 +67,7 @@ export function Hero() {
               >
                 <Image
                   src={googlePlayBadgeImg}
-                  alt="Get it on Google Play"
+                  alt="Get Saviora Personal Finance App on Google Play"
                   width={505}
                   height={148}
                   priority
@@ -125,9 +125,10 @@ export function Hero() {
               <div className="relative z-20 w-[115px] sm:w-[160px] md:w-[190px] lg:w-[170px] xl:w-[215px] 2xl:w-[230px] flex-shrink-0 -mr-3 sm:-mr-4 md:-mr-5 lg:-mr-4 xl:-mr-5 drop-shadow-[0_20px_35px_rgba(0,0,0,0.18)]">
                 <Image
                   src={heroMobileImg}
-                  alt="Saviora Mobile App Screen"
+                  alt="Saviora Android mobile app displaying monthly balance, income, expenses, savings goals, and financial health score"
                   width={887}
                   height={1774}
+                  sizes="(max-width: 640px) 115px, (max-width: 768px) 160px, (max-width: 1024px) 190px, (max-width: 1280px) 170px, 230px"
                   priority
                   className="w-full h-auto object-contain select-none pointer-events-none"
                 />
@@ -137,9 +138,10 @@ export function Hero() {
               <div className="relative z-10 w-[245px] sm:w-[370px] md:w-[450px] lg:w-[420px] xl:w-[530px] 2xl:w-[570px] flex-shrink-0 drop-shadow-[0_25px_45px_rgba(0,0,0,0.16)] dark:drop-shadow-[0_25px_45px_rgba(0,0,0,0.45)]">
                 <Image
                   src={heroLaptopImg}
-                  alt="Saviora Financial Dashboard on Laptop"
+                  alt="Saviora web dashboard showing income vs expenses chart, monthly budget progress, recent transactions, and savings goals"
                   width={1491}
                   height={1055}
+                  sizes="(max-width: 640px) 245px, (max-width: 768px) 370px, (max-width: 1024px) 450px, (max-width: 1280px) 420px, 570px"
                   priority
                   className="w-full h-auto object-contain select-none pointer-events-none"
                 />

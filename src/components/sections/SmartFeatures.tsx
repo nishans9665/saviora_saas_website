@@ -36,7 +36,7 @@ export function SmartFeatures() {
                       <item.icon className="w-6 h-6" />
                     </div>
                     <div>
-                      <h4 className="font-semibold text-slate-900 dark:text-white mb-1">{item.title}</h4>
+                      <h3 className="font-semibold text-slate-900 dark:text-white mb-1">{item.title}</h3>
                       <p className="text-slate-600 dark:text-slate-400">{item.desc}</p>
                     </div>
                   </div>

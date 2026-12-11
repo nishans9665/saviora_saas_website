@@ -42,7 +42,7 @@ export const faqs: FAQItem[] = [
   {
     question: "Can I access Saviora on my phone?",
     answer:
-      "Yes. Saviora is fully responsive and works seamlessly on desktops, tablets, and mobile browsers. A dedicated mobile application is currently under development and will be available soon.",
+      "Yes. Saviora is fully responsive and works seamlessly on desktop, tablet, and mobile browsers, and the official Saviora Android app is available on Google Play.",
   },
   {
     question: "What happens when my free trial ends?",
