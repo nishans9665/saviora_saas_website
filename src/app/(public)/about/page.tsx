@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   description:
     "Learn about Saviora, the personal finance app designed to help you track income and expenses, manage budgets, and work toward savings goals.",
   alternates: {
-    canonical: "/about",
+    canonical: "https://saviora.app/about",
   },
   openGraph: {
     title: "About Saviora | Personal Finance App",
@@ -20,9 +20,9 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "https://saviora.app/images/android-chrome-512x512.png",
-        width: 512,
-        height: 512,
+        url: "https://saviora.app/images/og-image.png",
+        width: 1200,
+        height: 630,
         alt: "About Saviora personal finance app",
       },
     ],
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     title: "About Saviora | Personal Finance App",
     description:
       "Learn about Saviora, the personal finance app designed to help you track income and expenses, manage budgets, and work toward your savings goals.",
-    images: ["https://saviora.app/images/android-chrome-512x512.png"],
+    images: ["https://saviora.app/images/og-image.png"],
   },
 };
 

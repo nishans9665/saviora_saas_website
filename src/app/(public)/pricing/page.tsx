@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description:
     "Explore Saviora pricing and features. Try Saviora Pro free for 90 days, then choose the monthly or yearly plan that fits your needs.",
   alternates: {
-    canonical: "/pricing",
+    canonical: "https://saviora.app/pricing",
   },
   openGraph: {
     title: "Saviora Pricing | Plans & 90-Day Free Trial",
@@ -25,9 +25,9 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "https://saviora.app/images/android-chrome-512x512.png",
-        width: 512,
-        height: 512,
+        url: "https://saviora.app/images/og-image.png",
+        width: 1200,
+        height: 630,
         alt: "Saviora personal finance app for expense tracking and budgeting",
       },
     ],
@@ -37,7 +37,7 @@ export const metadata: Metadata = {
     title: "Saviora Pricing | Plans & 90-Day Free Trial",
     description:
       "Explore Saviora pricing and features. Try Saviora Pro free for 90 days, then choose the monthly or yearly plan that fits your needs.",
-    images: ["https://saviora.app/images/android-chrome-512x512.png"],
+    images: ["https://saviora.app/images/og-image.png"],
   },
 };
 

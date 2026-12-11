@@ -3,10 +3,12 @@ import type { Metadata } from "next";
 import { ComingSoon } from "@/components/ui/ComingSoon";
 
 export const metadata: Metadata = {
-  title: "Careers - Saviora",
+  title: {
+    absolute: "Careers | Saviora",
+  },
   description: "Join the Saviora team and help us build the future of personal finance.",
   alternates: {
-    canonical: "/careers",
+    canonical: "https://saviora.app/careers",
   },
 };
 

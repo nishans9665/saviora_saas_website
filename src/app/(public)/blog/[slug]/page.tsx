@@ -113,12 +113,17 @@ export async function generateMetadata({
   const description =
     post.metaDescription || post.excerpt || "Personal finance insights from Saviora.";
   const url = `https://saviora.app/blog/${slug}`;
+  const normalizedCanonical = post.canonicalUrl
+    ? post.canonicalUrl.replace(/^https?:\/\/(?:www|dashboard)\.saviora\.app/i, "https://saviora.app")
+    : url;
 
   return {
-    title,
+    title: {
+      absolute: title,
+    },
     description,
     alternates: {
-      canonical: post.canonicalUrl || url,
+      canonical: normalizedCanonical,
     },
     openGraph: {
       title,
@@ -534,6 +539,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
                       <Link
                         key={cat.id}
                         href={`/blog?category=${cat.slug}`}
+                        rel="nofollow"
                         className="flex items-center justify-between p-2 rounded-xl text-xs text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/80 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors group"
                       >
                         <span className="font-medium group-hover:translate-x-0.5 transition-transform">

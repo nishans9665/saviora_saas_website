@@ -1,14 +1,16 @@
 import type { MetadataRoute } from "next";
 
-export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://saviora.app";
+const PRIMARY_SITE_URL = "https://saviora.app";
 
+export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
       disallow: [
         "/api/",
+        "/admin",
+        "/login-admin",
         "/dashboard",
         "/income",
         "/expenses",
@@ -21,6 +23,6 @@ export default function robots(): MetadataRoute.Robots {
         "/forgot-password",
       ],
     },
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: `${PRIMARY_SITE_URL}/sitemap.xml`,
   };
 }
