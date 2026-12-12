@@ -12,7 +12,7 @@ export function Hero() {
   const [isDemoOpen, setIsDemoOpen] = useState(false);
 
   return (
-    <section className="relative pt-28 sm:pt-32 lg:pt-32 pb-14 lg:pb-20 overflow-hidden bg-white dark:bg-slate-950">
+    <section className="relative pt-22 sm:pt-24 lg:pt-22 xl:pt-24 pb-12 lg:pb-16 overflow-hidden bg-white dark:bg-slate-950">
 
       {/* Subtle Background Radial Glow */}
       <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden z-0">
