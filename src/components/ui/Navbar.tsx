@@ -123,7 +123,7 @@ export function Navbar() {
   }, []);
 
   const otherNavLinks = [
-    { name: "FAQ", href: "/#faq" },
+    { name: "Blog", href: "/blog" },
     { name: "About Us", href: "/about" },
     { name: "Contact Us", href: "/contact" },
   ];

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, CheckCircle2, ShieldCheck, X, Sparkles } from "lucide-react";
+import { Play, CheckCircle2, ShieldCheck, X, Sparkles, ArrowRight } from "lucide-react";
 import heroMobileImg from "@/assets/hero/saviora-mobile-ss.png";
 import heroLaptopImg from "@/assets/hero/saviora-laptop-screen-2.png";
 import googlePlayBadgeImg from "@/assets/hero/google-play.png";
@@ -33,13 +33,13 @@ export function Hero() {
             className="lg:col-span-5 xl:col-span-5 text-center lg:text-left flex flex-col items-center lg:items-start lg:pr-4 xl:pr-6"
           >
             {/* Top Pill Badge */}
-            <div className="inline-flex items-center gap-2 py-1.5 px-3.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-[#16a34a] dark:text-emerald-400 text-xs sm:text-sm font-semibold border border-[#22c55e]/25 shadow-xs mb-5 sm:mb-6">
-              <Sparkles className="w-3.5 h-3.5 text-[#22c55e] flex-shrink-0" />
+            <div className="inline-flex items-center gap-2 py-1.5 px-3.5 rounded-full bg-white/90 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 text-xs sm:text-sm font-medium border border-slate-200/90 dark:border-slate-700/80 shadow-2xs mb-6 sm:mb-7">
+              <Sparkles className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 flex-shrink-0" />
               <span>Smart Personal Finance &amp; Budget Tracking</span>
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-3xl sm:text-4xl lg:text-[34px] xl:text-[46px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-5">
+            <h1 className="text-3xl sm:text-4xl lg:text-[34px] xl:text-[46px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15] mb-6 sm:mb-7">
               Take Control of Your <br className="hidden sm:inline" />
               Money with{" "}
               <span className="text-[#22c55e] dark:text-emerald-400 relative inline-block">
@@ -51,13 +51,38 @@ export function Hero() {
             </h1>
 
             {/* Supporting Subtitle */}
-            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-7 sm:mb-8 max-w-lg lg:max-w-[420px] xl:max-w-lg font-normal">
+            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed mb-8 sm:mb-9 max-w-lg lg:max-w-[420px] xl:max-w-lg font-normal">
               Track income and expenses, plan monthly budgets, monitor savings goals, and achieve your financial goals with a simple, all-in-one app.
             </p>
 
-            {/* CTA Buttons Row */}
-            <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 mb-7 sm:mb-8 w-full sm:w-auto">
-              {/* Google Play Store Badge Image Button */}
+            {/* Primary CTA Buttons Row */}
+            <div className="flex flex-col sm:flex-row items-center gap-3.5 sm:gap-4 mb-6 sm:mb-7 w-full sm:w-auto">
+              {/* Start Free on Web Primary Button */}
+              <a
+                href="https://cloud.saviora.app/register"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group h-[46px] sm:h-[50px] w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-[#16a34a] hover:bg-[#15803d] text-white px-6 sm:px-7 rounded-xl font-semibold text-sm sm:text-[15px] shadow-md shadow-emerald-500/25 hover:shadow-lg hover:shadow-emerald-500/35 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 cursor-pointer whitespace-nowrap"
+              >
+                <span>Start Free on Web</span>
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+              </a>
+
+              {/* See How It Works Button */}
+              <button
+                type="button"
+                onClick={() => setIsDemoOpen(true)}
+                className="h-[46px] sm:h-[50px] w-full sm:w-auto inline-flex items-center justify-center gap-2.5 bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-xs px-5 sm:px-6 rounded-xl font-semibold text-sm transition-all duration-200 hover:scale-[1.02] cursor-pointer whitespace-nowrap"
+              >
+                <span className="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-[#16a34a] dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+                  <Play className="w-3 h-3 fill-emerald-600 dark:fill-emerald-400 ml-0.5" />
+                </span>
+                <span>See How It Works</span>
+              </button>
+            </div>
+
+            {/* Secondary Row: Existing Google Play Store Button */}
+            <div className="flex items-center justify-center lg:justify-start gap-3.5 mb-7 sm:mb-8">
               <a
                 href="https://play.google.com/store/apps/details?id=com.saviora.finance&pcampaignid=web_share"
                 target="_blank"
@@ -71,21 +96,12 @@ export function Hero() {
                   width={505}
                   height={148}
                   priority
-                  className="h-[46px] sm:h-[50px] w-auto object-contain select-none"
+                  className="h-[40px] sm:h-[42px] w-auto object-contain select-none"
                 />
               </a>
-
-              {/* See How It Works Button */}
-              <button
-                type="button"
-                onClick={() => setIsDemoOpen(true)}
-                className="h-[46px] sm:h-[50px] inline-flex items-center justify-center gap-2.5 bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/90 dark:border-slate-800 shadow-2xs hover:shadow-xs px-5 sm:px-6 rounded-full font-semibold text-sm transition-all duration-200 hover:scale-[1.02] cursor-pointer"
-              >
-                <span className="w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-[#16a34a] dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
-                  <Play className="w-3 h-3 fill-emerald-600 dark:fill-emerald-400 ml-0.5" />
-                </span>
-                <span>See How It Works</span>
-              </button>
+              <span className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+                Also on Android
+              </span>
             </div>
 
             {/* Trust Badges Row */}
