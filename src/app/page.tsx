@@ -5,6 +5,7 @@ import { Hero } from "@/components/sections/Hero";
 import { Features } from "@/components/sections/Features";
 import { SmartFeatures } from "@/components/sections/SmartFeatures";
 import { Showcases } from "@/components/sections/Showcases";
+import { LatestBlogPosts } from "@/components/sections/LatestBlogPosts";
 import { FAQ } from "@/components/sections/FAQ";
 import { faqs } from "@/lib/faqs";
 import { LAUNCH_OFFER } from "@/lib/offer-config";
@@ -15,6 +16,8 @@ const pageTitle = "Free Expense Tracker & Monthly Budget Planner App | Saviora";
 const pageDescription =
   "Use Saviora as your personal finance app, income and expense tracker, and monthly budget planner. Monitor savings goals and try Pro free for 90 days.";
 const ogImageUrl = `${siteUrl}/images/og-image.png`;
+
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -200,6 +203,7 @@ export default function Home() {
         <Features />
         <SmartFeatures />
         <Showcases />
+        <LatestBlogPosts />
         <FAQ />
         <FinalCTA />
       </main>
