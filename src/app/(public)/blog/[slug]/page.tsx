@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/Footer";
 import { prisma } from "@/lib/prisma";
+import { publishDueScheduledPosts } from "@/lib/blog/scheduler";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { cn } from "@/lib/utils";
 import {
@@ -90,6 +91,7 @@ interface BlogPostPageProps {
 export async function generateMetadata({
   params,
 }: BlogPostPageProps): Promise<Metadata> {
+  await publishDueScheduledPosts();
   const { slug } = await params;
   const post = await prisma.blogPost.findUnique({
     where: { slug },
@@ -144,6 +146,7 @@ export async function generateMetadata({
 }
 
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
+  await publishDueScheduledPosts();
   const { slug } = await params;
   const admin = await getAdminSession().catch(() => null);
 
@@ -331,7 +334,14 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
               <div className="flex items-center gap-2.5">
                 <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
                 <span>
-                  <strong>Admin Preview Mode:</strong> This article status is <strong>{post.status}</strong>. It is currently hidden from public visitors.
+                  <strong>Admin Preview Mode:</strong> This article status is <strong>{post.status}</strong>
+                  {post.status === "SCHEDULED" && post.scheduledAt
+                    ? ` and will auto-publish on ${new Date(post.scheduledAt).toLocaleString("en-US", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}`
+                    : ""}
+                  . It is currently hidden from public visitors.
                 </span>
               </div>
               <Link

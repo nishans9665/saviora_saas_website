@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { publishDueScheduledPosts } from "@/lib/blog/scheduler";
 import { AnimatedSection } from "@/components/ui/AnimatedSection";
 import { ArrowRight, BookOpen, Calendar, Clock, User } from "lucide-react";
 
@@ -40,6 +41,8 @@ export async function LatestBlogPosts() {
   }> = [];
 
   try {
+    await publishDueScheduledPosts();
+
     posts = await prisma.blogPost.findMany({
       where: {
         status: "PUBLISHED",

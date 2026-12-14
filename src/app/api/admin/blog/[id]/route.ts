@@ -63,6 +63,7 @@ export async function PUT(
       metaDescription,
       canonicalUrl,
       publishedAt,
+      scheduledAt,
     } = body;
 
     const existingPost = await prisma.blogPost.findUnique({ where: { id } });
@@ -92,9 +93,37 @@ export async function PUT(
     }
 
     const postStatus = status || existingPost.status;
+
+    let scheduleDate: Date | null = null;
+    if (postStatus === "SCHEDULED") {
+      const rawSchedule = scheduledAt !== undefined ? scheduledAt : existingPost.scheduledAt;
+      if (!rawSchedule) {
+        return NextResponse.json(
+          { error: "Please select a publish date and time for a scheduled post." },
+          { status: 400 }
+        );
+      }
+      const parsed = new Date(rawSchedule);
+      if (Number.isNaN(parsed.getTime())) {
+        return NextResponse.json(
+          { error: "Invalid scheduled date and time." },
+          { status: 400 }
+        );
+      }
+      if (parsed.getTime() <= Date.now()) {
+        return NextResponse.json(
+          { error: "Scheduled date and time must be in the future." },
+          { status: 400 }
+        );
+      }
+      scheduleDate = parsed;
+    }
+
     let publishDate = existingPost.publishedAt;
     if (postStatus === "PUBLISHED" && !publishDate) {
       publishDate = publishedAt ? new Date(publishedAt) : new Date();
+    } else if (postStatus === "SCHEDULED") {
+      publishDate = null;
     } else if (publishedAt) {
       publishDate = new Date(publishedAt);
     }
@@ -136,6 +165,7 @@ export async function PUT(
           featuredImageAlt: featuredImageAlt !== undefined ? featuredImageAlt?.trim() || null : undefined,
           status: postStatus,
           publishedAt: publishDate,
+          scheduledAt: scheduleDate,
           seoTitle: seoTitle !== undefined ? seoTitle?.trim() || null : undefined,
           metaDescription: metaDescription !== undefined ? metaDescription?.trim() || null : undefined,
           canonicalUrl: canonicalUrl !== undefined ? canonicalUrl?.trim() || null : undefined,
@@ -148,10 +178,11 @@ export async function PUT(
       action: "UPDATE_BLOG_POST",
       entityType: "BlogPost",
       entityId: id,
-      details: { title, slug: cleanSlug, status: postStatus },
+      details: { title, slug: cleanSlug, status: postStatus, scheduledAt: scheduleDate },
     });
 
     try {
+      revalidatePath("/");
       revalidatePath("/blog");
       revalidatePath(`/blog/${cleanSlug}`);
       if (existingPost.slug !== cleanSlug) {
@@ -194,6 +225,7 @@ export async function DELETE(
     });
 
     try {
+      revalidatePath("/");
       revalidatePath("/blog");
       revalidatePath(`/blog/${post.slug}`);
     } catch {}

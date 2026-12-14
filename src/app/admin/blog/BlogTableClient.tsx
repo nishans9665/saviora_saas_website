@@ -15,6 +15,7 @@ import {
   FileText,
   AlertTriangle,
   Loader2,
+  Clock,
 } from "lucide-react";
 
 interface CategoryItem {
@@ -28,6 +29,7 @@ interface PostItem {
   slug: string;
   status: "DRAFT" | "PUBLISHED" | "SCHEDULED" | "ARCHIVED";
   publishedAt: string | null;
+  scheduledAt?: string | null;
   updatedAt: string;
   author: { name: string };
   categories: { category: { id: string; name: string } }[];
@@ -189,7 +191,7 @@ export function BlogTableClient({
                 <th className="py-3 px-4">Categories</th>
                 <th className="py-3 px-4">Author</th>
                 <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4">Published Date</th>
+                <th className="py-3 px-4">Publish / Schedule Date</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
@@ -220,7 +222,26 @@ export function BlogTableClient({
                     <td className="py-3.5 px-4 text-slate-600 font-medium">{post.author.name}</td>
                     <td className="py-3.5 px-4">{getStatusBadge(post.status)}</td>
                     <td className="py-3.5 px-4 text-slate-500">
-                      {post.publishedAt ? new Date(post.publishedAt).toLocaleDateString() : "—"}
+                      {post.status === "SCHEDULED" && post.scheduledAt ? (
+                        <span className="inline-flex items-center gap-1 text-indigo-700 font-medium whitespace-nowrap">
+                          <Clock className="w-3 h-3 text-indigo-500" />
+                          {new Date(post.scheduledAt).toLocaleString(undefined, {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      ) : post.publishedAt ? (
+                        new Date(post.publishedAt).toLocaleDateString(undefined, {
+                          month: "short",
+                          day: "numeric",
+                          year: "numeric",
+                        })
+                      ) : (
+                        "—"
+                      )}
                     </td>
                     <td className="py-3.5 px-4 text-right">
                       <div className="flex items-center justify-end gap-1.5">

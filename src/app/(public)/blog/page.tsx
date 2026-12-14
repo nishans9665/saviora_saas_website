@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/Footer";
 import { prisma } from "@/lib/prisma";
+import { publishDueScheduledPosts } from "@/lib/blog/scheduler";
 import {
   Calendar,
   Clock,
@@ -24,6 +25,8 @@ export async function generateMetadata({
 }: {
   searchParams: Promise<{ [key: string]: string | undefined }>;
 }): Promise<Metadata> {
+  await publishDueScheduledPosts();
+
   const sp = await searchParams;
   const hasFilterParams = Boolean(sp.category?.trim() || sp.search?.trim());
   const baseTitle = "Blog & Financial Insights | Saviora";
