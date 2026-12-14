@@ -87,6 +87,140 @@ async function main() {
   }
   console.log(`✅ Seeded default website settings.`);
 
+
+  // 5. Default Help Center Categories (Phase 9)
+  const helpCategories = [
+    {
+      name: "Getting Started",
+      slug: "getting-started",
+      description: "Learn the basics of Saviora, account setup, and navigating your financial workspace.",
+      icon: "Rocket",
+      displayOrder: 1,
+      isActive: true,
+    },
+    {
+      name: "Account & Profile",
+      slug: "account-and-profile",
+      description: "Manage your personal profile, preferences, login settings, and account options.",
+      icon: "UserCircle",
+      displayOrder: 2,
+      isActive: true,
+    },
+    {
+      name: "Income Tracking",
+      slug: "income-tracking",
+      description: "Record salary, freelance earnings, and multiple income streams accurately.",
+      icon: "TrendingUp",
+      displayOrder: 3,
+      isActive: true,
+    },
+    {
+      name: "Expense Tracking",
+      slug: "expense-tracking",
+      description: "Log daily spending, organize expense categories, and review payment methods.",
+      icon: "Receipt",
+      displayOrder: 4,
+      isActive: true,
+    },
+    {
+      name: "Budget Planning",
+      slug: "budget-planning",
+      description: "Create monthly budgets, set category limits, and monitor remaining balances.",
+      icon: "PieChart",
+      displayOrder: 5,
+      isActive: true,
+    },
+    {
+      name: "Savings Goals",
+      slug: "savings-goals",
+      description: "Set target amounts, track contributions, and monitor progress toward your milestones.",
+      icon: "Target",
+      displayOrder: 6,
+      isActive: true,
+    },
+    {
+      name: "Financial Analytics & Reports",
+      slug: "financial-analytics-and-reports",
+      description: "Understand charts, financial health insights, and PDF or CSV report exports.",
+      icon: "BarChart3",
+      displayOrder: 7,
+      isActive: true,
+    },
+    {
+      name: "Recurring Transactions",
+      slug: "recurring-transactions",
+      description: "Automate repeating bills, subscriptions, rent, and regular income schedules.",
+      icon: "Repeat",
+      displayOrder: 8,
+      isActive: true,
+    },
+    {
+      name: "Multi-Currency Management",
+      slug: "multi-currency-management",
+      description: "Configure your preferred currency and manage multi-currency personal finances.",
+      icon: "Globe",
+      displayOrder: 9,
+      isActive: true,
+    },
+    {
+      name: "Subscription & Billing",
+      slug: "subscription-and-billing",
+      description: "Details about the 90-day Pro trial, Saviora Pro plans, upgrades, and cancellations.",
+      icon: "CreditCard",
+      displayOrder: 10,
+      isActive: true,
+    },
+    {
+      name: "Security & Privacy",
+      slug: "security-and-privacy",
+      description: "Learn how Saviora protects your data, passwords, and personal financial privacy.",
+      icon: "ShieldCheck",
+      displayOrder: 11,
+      isActive: true,
+    },
+    {
+      name: "Troubleshooting",
+      slug: "troubleshooting",
+      description: "Resolve common sign-in, sync, mobile app, and display issues quickly.",
+      icon: "Wrench",
+      displayOrder: 12,
+      isActive: true,
+    },
+  ];
+
+  for (const cat of helpCategories) {
+    await prisma.helpCategory.upsert({
+      where: { slug: cat.slug },
+      update: {},
+      create: cat,
+    });
+  }
+  console.log(`✅ Seeded ${helpCategories.length} Help Center categories.`);
+
+  // 6. Default Help Center Tags
+  const helpTags = [
+    { name: "Getting Started", slug: "getting-started" },
+    { name: "Monthly Budget", slug: "monthly-budget" },
+    { name: "Expenses", slug: "expenses" },
+    { name: "Income", slug: "income" },
+    { name: "Savings", slug: "savings" },
+    { name: "Reports & Export", slug: "reports-export" },
+    { name: "Recurring Bills", slug: "recurring-bills" },
+    { name: "Multi-Currency", slug: "multi-currency" },
+    { name: "Saviora Pro", slug: "saviora-pro" },
+    { name: "Android App", slug: "android-app" },
+    { name: "Security", slug: "security" },
+  ];
+
+  for (const tag of helpTags) {
+    await prisma.helpTag.upsert({
+      where: { slug: tag.slug },
+      update: {},
+      create: tag,
+    });
+  }
+  console.log(`✅ Seeded ${helpTags.length} Help Center tags.`);
+
   console.log("🎉 Database seeding completed successfully!");
 }
 

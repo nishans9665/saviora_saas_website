@@ -16,6 +16,8 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
+  LifeBuoy,
   ExternalLink,
   Shield,
   Menu,
@@ -32,6 +34,15 @@ export function AdminSidebar({ currentAdmin }: AdminSidebarProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const isHelpRoute = pathname.startsWith("/admin/help");
+  const [helpMenuOpen, setHelpMenuOpen] = useState(isHelpRoute);
+
+  const helpSubmenu = [
+    { name: "Overview", href: "/admin/help", exact: true },
+    { name: "All Articles", href: "/admin/help/articles", exact: false },
+    { name: "Categories", href: "/admin/help/categories", exact: false },
+    { name: "Tags", href: "/admin/help/tags", exact: false },
+  ];
 
   const isSuperAdmin = currentAdmin.role === "SUPER_ADMIN";
   const isAdminOrSuper = currentAdmin.role === "SUPER_ADMIN" || currentAdmin.role === "ADMIN";
@@ -185,6 +196,76 @@ export function AdminSidebar({ currentAdmin }: AdminSidebarProps) {
               </Link>
             );
           })}
+
+          {/* Help Center Collapsible Group */}
+          <div className="pt-1">
+            {collapsed ? (
+              <Link
+                href="/admin/help"
+                onClick={() => setMobileOpen(false)}
+                className={`flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-medium transition-all group ${
+                  isHelpRoute
+                    ? "bg-emerald-600 text-white font-semibold shadow-xs"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                }`}
+                title="Help Center"
+              >
+                <LifeBuoy
+                  className={`w-4 h-4 flex-shrink-0 ${
+                    isHelpRoute ? "text-white" : "text-slate-400 group-hover:text-emerald-600"
+                  }`}
+                />
+              </Link>
+            ) : (
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setHelpMenuOpen((prev) => !prev)}
+                  className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer group ${
+                    isHelpRoute
+                      ? "bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200/70"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <LifeBuoy
+                      className={`w-4 h-4 flex-shrink-0 ${
+                        isHelpRoute ? "text-emerald-600" : "text-slate-400 group-hover:text-emerald-600"
+                      }`}
+                    />
+                    <span>Help Center</span>
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      helpMenuOpen || isHelpRoute ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {(helpMenuOpen || isHelpRoute) && (
+                  <div className="mt-1 ml-4 pl-3 border-l border-slate-200 space-y-0.5">
+                    {helpSubmenu.map((sub) => {
+                      const subActive = isActive(sub.href, sub.exact);
+                      return (
+                        <Link
+                          key={sub.href}
+                          href={sub.href}
+                          onClick={() => setMobileOpen(false)}
+                          className={`block px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                            subActive
+                              ? "bg-emerald-600 text-white font-semibold shadow-2xs"
+                              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                          }`}
+                        >
+                          {sub.name}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
         </nav>
 
         {/* User Card & Logout Footer */}

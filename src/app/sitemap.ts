@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { prisma } from "@/lib/prisma";
 
 const TOOLS = [
   "salary-calculator",
@@ -51,7 +52,9 @@ const COUNTRIES = [
   "uae",
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 300;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://saviora.app";
   const currentDate = new Date();
 
@@ -208,5 +211,64 @@ export default function sitemap(): MetadataRoute.Sitemap {
     },
   ];
 
-  return [...toolRoutes, ...staticRoutes];
+  const helpBaseRoute: MetadataRoute.Sitemap = [
+    {
+      url: `${baseUrl}/help`,
+      lastModified: currentDate,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+  ];
+
+  let dynamicHelpRoutes: MetadataRoute.Sitemap = [];
+  let dynamicBlogRoutes: MetadataRoute.Sitemap = [];
+
+  try {
+    const [helpCategories, helpArticles, blogPosts] = await Promise.all([
+      prisma.helpCategory.findMany({
+        where: { isActive: true },
+        select: { slug: true, updatedAt: true },
+      }),
+      prisma.helpArticle.findMany({
+        where: { status: "PUBLISHED", category: { isActive: true } },
+        select: { slug: true, updatedAt: true },
+      }),
+      prisma.blogPost.findMany({
+        where: { status: "PUBLISHED" },
+        select: { slug: true, updatedAt: true },
+      }),
+    ]);
+
+    dynamicHelpRoutes = [
+      ...helpCategories.map((cat) => ({
+        url: `${baseUrl}/help/category/${cat.slug}`,
+        lastModified: cat.updatedAt,
+        changeFrequency: "weekly" as const,
+        priority: 0.75,
+      })),
+      ...helpArticles.map((art) => ({
+        url: `${baseUrl}/help/${art.slug}`,
+        lastModified: art.updatedAt,
+        changeFrequency: "weekly" as const,
+        priority: 0.8,
+      })),
+    ];
+
+    dynamicBlogRoutes = blogPosts.map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: post.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.75,
+    }));
+  } catch {
+    // Gracefully fall back to static sitemap entries when DB is unavailable during static build
+  }
+
+  return [
+    ...toolRoutes,
+    ...staticRoutes,
+    ...helpBaseRoute,
+    ...dynamicHelpRoutes,
+    ...dynamicBlogRoutes,
+  ];
 }

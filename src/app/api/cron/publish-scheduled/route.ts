@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { publishDueScheduledPosts } from "@/lib/blog/scheduler";
+import { publishDueScheduledHelpArticles } from "@/lib/help/helpers";
 import { verifyAdminPermission } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
@@ -29,10 +30,15 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const publishedCount = await publishDueScheduledPosts({ shouldRevalidate: true });
+  const [publishedBlogCount, publishedHelpCount] = await Promise.all([
+    publishDueScheduledPosts({ shouldRevalidate: true }),
+    publishDueScheduledHelpArticles({ shouldRevalidate: true }),
+  ]);
   return NextResponse.json({
     success: true,
-    publishedCount,
+    publishedCount: publishedBlogCount + publishedHelpCount,
+    publishedBlogCount,
+    publishedHelpCount,
     checkedAt: new Date().toISOString(),
   });
 }
