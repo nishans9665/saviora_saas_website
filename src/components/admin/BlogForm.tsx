@@ -43,18 +43,27 @@ import {
   Upload,
   Trash2,
   FileImage,
+  FileCode2,
   RefreshCw,
   X,
 } from "lucide-react";
 
+import {
+  ImportXmlModal,
+  type PopulatedBlogFormData,
+  type TaxonomyOption,
+} from "./ImportXmlModal";
+
 interface Category {
   id: string;
   name: string;
+  slug?: string;
 }
 
 interface TagItem {
   id: string;
   name: string;
+  slug?: string;
 }
 
 interface BlogPostInitialData {
@@ -168,6 +177,72 @@ export function BlogForm({
   const [selectedTags, setSelectedTags] = useState<string[]>(
     initialData?.tags?.map((t) => t.tagId) || []
   );
+
+  // Live taxonomy lists so newly created categories/tags from XML import appear immediately
+  const [categoriesList, setCategoriesList] = useState<Category[]>(availableCategories);
+  const [tagsList, setTagsList] = useState<TagItem[]>(availableTags);
+
+  useEffect(() => {
+    setCategoriesList(availableCategories);
+  }, [availableCategories]);
+
+  useEffect(() => {
+    setTagsList(availableTags);
+  }, [availableTags]);
+
+  // XML Import modal & populated file state
+  const [isXmlModalOpen, setIsXmlModalOpen] = useState(false);
+  const [importedXmlBanner, setImportedXmlBanner] = useState<{
+    fileName: string;
+    createdCategories: number;
+    createdTags: number;
+  } | null>(null);
+  const [editorKey, setEditorKey] = useState(0);
+
+  const handleTaxonomyUpdated = (
+    nextCategories: TaxonomyOption[],
+    nextTags: TaxonomyOption[]
+  ) => {
+    setCategoriesList(nextCategories);
+    setTagsList(nextTags);
+  };
+
+  const handlePopulateFromXml = (data: PopulatedBlogFormData) => {
+    if (data.updatedCategories) {
+      setCategoriesList(data.updatedCategories);
+    }
+    if (data.updatedTags) {
+      setTagsList(data.updatedTags);
+    }
+
+    setTitle(data.title);
+    setSlug(data.slug);
+    setIsSlugManual(Boolean(data.slug));
+    setExcerpt(data.excerpt);
+    setContent(data.content);
+    setEditorKey((prev) => prev + 1);
+    setFeaturedImage(data.featuredImage);
+    if (data.featuredImage) {
+      setImageSourceMode("url");
+    }
+    setFeaturedImageAlt(data.featuredImageAlt);
+    setSelectedCategories(data.categoryIds);
+    setSelectedTags(data.tagIds);
+    setSeoTitle(data.seoTitle);
+    setMetaDescription(data.metaDescription);
+    setCanonicalUrl(data.canonicalUrl);
+
+    // Never auto-publish imported posts; default safely to Draft for review
+    setStatus("DRAFT");
+    setScheduledAt("");
+    setErrorMessage("");
+    setSuccessMessage("");
+    setImportedXmlBanner({
+      fileName: data.fileName,
+      createdCategories: data.createdCategoryCount,
+      createdTags: data.createdTagCount,
+    });
+  };
 
   // Featured Image Upload state
   const [imageSourceMode, setImageSourceMode] = useState<"upload" | "url">("upload");
@@ -383,6 +458,7 @@ export function BlogForm({
   };
 
   return (
+    <>
     <form onSubmit={handleSubmit} className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Top Header Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
@@ -404,7 +480,18 @@ export function BlogForm({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
+          {!isEditMode && (
+            <button
+              type="button"
+              onClick={() => setIsXmlModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-slate-700 hover:text-emerald-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+            >
+              <FileCode2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Import from XML</span>
+            </button>
+          )}
+
           {slug && (
             <a
               href={`/blog/${slug}`}
@@ -447,6 +534,34 @@ export function BlogForm({
           </button>
         </div>
       </div>
+
+      {/* XML Import Populated Status Banner */}
+      {importedXmlBanner && (
+        <div className="p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-900 text-xs flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <FileCode2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>
+              Imported fields from <strong>{importedXmlBanner.fileName}</strong> as{" "}
+              <strong>Draft</strong>
+              {importedXmlBanner.createdCategories > 0 || importedXmlBanner.createdTags > 0
+                ? ` (created ${importedXmlBanner.createdCategories} new ${
+                    importedXmlBanner.createdCategories === 1 ? "category" : "categories"
+                  } & ${importedXmlBanner.createdTags} new ${
+                    importedXmlBanner.createdTags === 1 ? "tag" : "tags"
+                  })`
+                : ""}
+              . Review and click <strong>Save Draft</strong>, schedule, or publish when ready.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setImportedXmlBanner(null)}
+            className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Messages */}
       {errorMessage && (
@@ -551,6 +666,7 @@ export function BlogForm({
             </div>
 
             <RichTextEditor
+              key={editorKey}
               value={content}
               onChange={setContent}
               placeholder="Start drafting your article..."
@@ -904,7 +1020,7 @@ export function BlogForm({
             </div>
 
             <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
-              {availableCategories.map((cat) => (
+              {categoriesList.map((cat) => (
                 <label
                   key={cat.id}
                   className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-50 text-xs text-slate-700 cursor-pointer select-none"
@@ -929,7 +1045,7 @@ export function BlogForm({
             </h3>
 
             <div className="flex flex-wrap gap-1.5">
-              {availableTags.map((tag) => {
+              {tagsList.map((tag) => {
                 const active = selectedTags.includes(tag.id);
                 return (
                   <button
@@ -950,6 +1066,20 @@ export function BlogForm({
           </div>
         </div>
       </div>
+
     </form>
+
+      {/* XML Import Modal */}
+      {!isEditMode && (
+        <ImportXmlModal
+          isOpen={isXmlModalOpen}
+          onClose={() => setIsXmlModalOpen(false)}
+          availableCategories={categoriesList}
+          availableTags={tagsList}
+          onPopulateForm={handlePopulateFromXml}
+          onTaxonomyUpdated={handleTaxonomyUpdated}
+        />
+      )}
+    </>
   );
 }
