@@ -6,6 +6,7 @@ import { Navbar } from "@/components/ui/Navbar";
 import { Footer } from "@/components/ui/Footer";
 import { prisma } from "@/lib/prisma";
 import { publishDueScheduledPosts } from "@/lib/blog/scheduler";
+import { BlogCategoryFilter } from "@/components/blog/BlogCategoryFilter";
 import {
   Calendar,
   Clock,
@@ -119,16 +120,19 @@ export default async function BlogPage({
   searchParams: Promise<{ [key: string]: string | undefined }>;
 }) {
   const sp = await searchParams;
-  const activeCategory = sp.category || "";
+  const activeCategories = (sp.category || "")
+    .split(",")
+    .map((slug) => slug.trim())
+    .filter(Boolean);
   const searchQuery = sp.search?.trim() || "";
 
   const where: any = {
     status: "PUBLISHED",
   };
 
-  if (activeCategory) {
+  if (activeCategories.length > 0) {
     where.categories = {
-      some: { category: { slug: activeCategory } },
+      some: { category: { slug: { in: activeCategories } } },
     };
   }
 
@@ -194,52 +198,17 @@ export default async function BlogPage({
             </p>
           </div>
 
-          {/* Category Filter Pills & Search */}
-          <div className="mb-12 flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-slate-800">
-            {/* Category Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0">
-              <Link
-                href="/blog"
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                  !activeCategory
-                    ? "bg-primary-600 text-white shadow-sm"
-                    : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-primary-500"
-                }`}
-              >
-                All Articles
-              </Link>
-              {categories.map((c) => {
-                const isActive = activeCategory === c.slug;
-                return (
-                  <Link
-                    key={c.id}
-                    href={`/blog?category=${c.slug}`}
-                    rel="nofollow"
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                      isActive
-                        ? "bg-primary-600 text-white shadow-sm"
-                        : "bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-primary-500"
-                    }`}
-                  >
-                    {c.name}
-                  </Link>
-                );
-              })}
-            </div>
-
-            {/* Simple Search */}
-            <form action="/blog" method="GET" className="relative w-full md:w-64">
-              {activeCategory && <input type="hidden" name="category" value={activeCategory} />}
-              <input
-                type="text"
-                name="search"
-                defaultValue={searchQuery}
-                placeholder="Search articles..."
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary-500"
-              />
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2 pointer-events-none" />
-            </form>
-          </div>
+          {/* Category Filter Pills (max 6) + Overflow Burger Checkbox Menu & Search */}
+          <BlogCategoryFilter
+            categories={categories.map((c) => ({
+              id: c.id,
+              name: c.name,
+              slug: c.slug,
+              postCount: c._count.posts,
+            }))}
+            activeCategories={activeCategories}
+            searchQuery={searchQuery}
+          />
 
           {/* Posts Grid */}
           {posts.length > 0 ? (
