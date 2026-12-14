@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { publishDueScheduledPosts } from "@/lib/blog/scheduler";
 import { getAdminSession } from "@/lib/auth/session";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { DashboardAnalyticsCharts } from "@/components/admin/DashboardAnalyticsCharts";
@@ -26,6 +27,8 @@ export const dynamic = "force-dynamic";
 export default async function AdminDashboardPage() {
   const currentAdmin = await getAdminSession();
   if (!currentAdmin) return null;
+
+  await publishDueScheduledPosts();
 
   // 1. Current Date Boundaries
   const now = new Date();

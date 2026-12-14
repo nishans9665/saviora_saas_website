@@ -1,6 +1,7 @@
 import React from "react";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { publishDueScheduledPosts } from "@/lib/blog/scheduler";
 import { getAdminSession } from "@/lib/auth/session";
 import { BlogForm } from "@/components/admin/BlogForm";
 
@@ -13,6 +14,8 @@ export default async function EditBlogPostPage({
 }) {
   const currentAdmin = await getAdminSession();
   if (!currentAdmin) return null;
+
+  await publishDueScheduledPosts();
 
   const { id } = await params;
   const [post, categories, tags] = await Promise.all([

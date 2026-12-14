@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getAdminSession, verifyAdminPermission } from "@/lib/auth/session";
 import { logAuditEvent } from "@/lib/audit";
 import { revalidatePath } from "next/cache";
+import { publishDueScheduledPosts } from "@/lib/blog/scheduler";
 
 // GET /api/admin/blog - List blog posts with filters & pagination
 export async function GET(request: Request) {
@@ -11,6 +12,8 @@ export async function GET(request: Request) {
     if (!authorized) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
+
+    await publishDueScheduledPosts({ shouldRevalidate: true });
 
     const { searchParams } = new URL(request.url);
     const search = searchParams.get("search")?.trim() || "";
@@ -96,6 +99,7 @@ export async function POST(request: Request) {
       metaDescription,
       canonicalUrl,
       publishedAt,
+      scheduledAt,
     } = body;
 
     if (!title?.trim() || !content?.trim()) {
@@ -126,6 +130,31 @@ export async function POST(request: Request) {
     }
 
     const postStatus = status || "DRAFT";
+
+    let scheduleDate: Date | null = null;
+    if (postStatus === "SCHEDULED") {
+      if (!scheduledAt) {
+        return NextResponse.json(
+          { error: "Please select a publish date and time for a scheduled post." },
+          { status: 400 }
+        );
+      }
+      const parsed = new Date(scheduledAt);
+      if (Number.isNaN(parsed.getTime())) {
+        return NextResponse.json(
+          { error: "Invalid scheduled date and time." },
+          { status: 400 }
+        );
+      }
+      if (parsed.getTime() <= Date.now()) {
+        return NextResponse.json(
+          { error: "Scheduled date and time must be in the future." },
+          { status: 400 }
+        );
+      }
+      scheduleDate = parsed;
+    }
+
     const publishDate =
       postStatus === "PUBLISHED" ? (publishedAt ? new Date(publishedAt) : new Date()) : null;
 
@@ -140,6 +169,7 @@ export async function POST(request: Request) {
         authorId: admin.id,
         status: postStatus,
         publishedAt: publishDate,
+        scheduledAt: scheduleDate,
         seoTitle: seoTitle?.trim() || null,
         metaDescription: metaDescription?.trim() || null,
         canonicalUrl: canonicalUrl?.trim() || null,
@@ -165,11 +195,12 @@ export async function POST(request: Request) {
       action: "CREATE_BLOG_POST",
       entityType: "BlogPost",
       entityId: newPost.id,
-      details: { title: newPost.title, slug: newPost.slug, status: newPost.status },
+      details: { title: newPost.title, slug: newPost.slug, status: newPost.status, scheduledAt: newPost.scheduledAt },
     });
 
     // Revalidate public blog caches
     try {
+      revalidatePath("/");
       revalidatePath("/blog");
       revalidatePath(`/blog/${newPost.slug}`);
     } catch {}

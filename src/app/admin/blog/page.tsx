@@ -1,6 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { publishDueScheduledPosts } from "@/lib/blog/scheduler";
 import { getAdminSession } from "@/lib/auth/session";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { BlogTableClient } from "./BlogTableClient";
@@ -15,6 +16,8 @@ export default async function AdminBlogPage({
 }) {
   const currentAdmin = await getAdminSession();
   if (!currentAdmin) return null;
+
+  await publishDueScheduledPosts();
 
   const sp = await searchParams;
   const search = sp.search || "";

@@ -28,6 +28,7 @@ import {
   Folder,
   Eye,
   Calendar,
+  Clock,
   CheckCircle2,
   AlertCircle,
   Loader2,
@@ -42,18 +43,27 @@ import {
   Upload,
   Trash2,
   FileImage,
+  FileCode2,
   RefreshCw,
   X,
 } from "lucide-react";
 
+import {
+  ImportXmlModal,
+  type PopulatedBlogFormData,
+  type TaxonomyOption,
+} from "./ImportXmlModal";
+
 interface Category {
   id: string;
   name: string;
+  slug?: string;
 }
 
 interface TagItem {
   id: string;
   name: string;
+  slug?: string;
 }
 
 interface BlogPostInitialData {
@@ -66,6 +76,7 @@ interface BlogPostInitialData {
   featuredImageAlt?: string | null;
   status: "DRAFT" | "PUBLISHED" | "SCHEDULED" | "ARCHIVED";
   publishedAt?: string | null;
+  scheduledAt?: string | null;
   seoTitle?: string | null;
   metaDescription?: string | null;
   canonicalUrl?: string | null;
@@ -78,6 +89,32 @@ interface BlogFormProps {
   availableCategories: Category[];
   availableTags: TagItem[];
   isEditMode?: boolean;
+}
+
+function toLocalDateTimeInputValue(dateInput?: string | Date | null): string {
+  if (!dateInput) return "";
+  const date = typeof dateInput === "string" ? new Date(dateInput) : dateInput;
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function getDefaultScheduleValue(): string {
+  const next = new Date(Date.now() + 60 * 60 * 1000);
+  // Round up to nearest 15 minutes for a clean default time
+  const mins = Math.ceil(next.getMinutes() / 15) * 15;
+  next.setMinutes(mins, 0, 0);
+  return toLocalDateTimeInputValue(next);
+}
+
+function formatScheduledDisplay(localDateTimeValue: string): string {
+  if (!localDateTimeValue) return "";
+  const parsed = new Date(localDateTimeValue);
+  if (Number.isNaN(parsed.getTime())) return "";
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(parsed);
 }
 
 export function BlogForm({
@@ -98,6 +135,38 @@ export function BlogForm({
   const [status, setStatus] = useState<"DRAFT" | "PUBLISHED" | "SCHEDULED" | "ARCHIVED">(
     initialData?.status || "PUBLISHED"
   );
+  const [scheduledAt, setScheduledAt] = useState<string>(
+    toLocalDateTimeInputValue(initialData?.scheduledAt)
+  );
+  const [minDateTime, setMinDateTime] = useState<string>("");
+
+  useEffect(() => {
+    setMinDateTime(toLocalDateTimeInputValue(new Date()));
+  }, []);
+
+  const handleStatusChange = (
+    nextStatus: "DRAFT" | "PUBLISHED" | "SCHEDULED" | "ARCHIVED"
+  ) => {
+    setStatus(nextStatus);
+    if (nextStatus === "SCHEDULED" && !scheduledAt) {
+      setScheduledAt(getDefaultScheduleValue());
+    }
+  };
+
+  const applySchedulePreset = (preset: "1h" | "tomorrow" | "nextWeek") => {
+    const target = new Date();
+    if (preset === "1h") {
+      target.setTime(target.getTime() + 60 * 60 * 1000);
+      target.setSeconds(0, 0);
+    } else if (preset === "tomorrow") {
+      target.setDate(target.getDate() + 1);
+      target.setHours(9, 0, 0, 0);
+    } else {
+      target.setDate(target.getDate() + 7);
+      target.setHours(9, 0, 0, 0);
+    }
+    setScheduledAt(toLocalDateTimeInputValue(target));
+  };
   const [seoTitle, setSeoTitle] = useState(initialData?.seoTitle || "");
   const [metaDescription, setMetaDescription] = useState(initialData?.metaDescription || "");
   const [canonicalUrl, setCanonicalUrl] = useState(initialData?.canonicalUrl || "");
@@ -108,6 +177,72 @@ export function BlogForm({
   const [selectedTags, setSelectedTags] = useState<string[]>(
     initialData?.tags?.map((t) => t.tagId) || []
   );
+
+  // Live taxonomy lists so newly created categories/tags from XML import appear immediately
+  const [categoriesList, setCategoriesList] = useState<Category[]>(availableCategories);
+  const [tagsList, setTagsList] = useState<TagItem[]>(availableTags);
+
+  useEffect(() => {
+    setCategoriesList(availableCategories);
+  }, [availableCategories]);
+
+  useEffect(() => {
+    setTagsList(availableTags);
+  }, [availableTags]);
+
+  // XML Import modal & populated file state
+  const [isXmlModalOpen, setIsXmlModalOpen] = useState(false);
+  const [importedXmlBanner, setImportedXmlBanner] = useState<{
+    fileName: string;
+    createdCategories: number;
+    createdTags: number;
+  } | null>(null);
+  const [editorKey, setEditorKey] = useState(0);
+
+  const handleTaxonomyUpdated = (
+    nextCategories: TaxonomyOption[],
+    nextTags: TaxonomyOption[]
+  ) => {
+    setCategoriesList(nextCategories);
+    setTagsList(nextTags);
+  };
+
+  const handlePopulateFromXml = (data: PopulatedBlogFormData) => {
+    if (data.updatedCategories) {
+      setCategoriesList(data.updatedCategories);
+    }
+    if (data.updatedTags) {
+      setTagsList(data.updatedTags);
+    }
+
+    setTitle(data.title);
+    setSlug(data.slug);
+    setIsSlugManual(Boolean(data.slug));
+    setExcerpt(data.excerpt);
+    setContent(data.content);
+    setEditorKey((prev) => prev + 1);
+    setFeaturedImage(data.featuredImage);
+    if (data.featuredImage) {
+      setImageSourceMode("url");
+    }
+    setFeaturedImageAlt(data.featuredImageAlt);
+    setSelectedCategories(data.categoryIds);
+    setSelectedTags(data.tagIds);
+    setSeoTitle(data.seoTitle);
+    setMetaDescription(data.metaDescription);
+    setCanonicalUrl(data.canonicalUrl);
+
+    // Never auto-publish imported posts; default safely to Draft for review
+    setStatus("DRAFT");
+    setScheduledAt("");
+    setErrorMessage("");
+    setSuccessMessage("");
+    setImportedXmlBanner({
+      fileName: data.fileName,
+      createdCategories: data.createdCategoryCount,
+      createdTags: data.createdTagCount,
+    });
+  };
 
   // Featured Image Upload state
   const [imageSourceMode, setImageSourceMode] = useState<"upload" | "url">("upload");
@@ -244,6 +379,27 @@ export function BlogForm({
       return;
     }
 
+    let scheduledAtIso: string | null = null;
+    if (status === "SCHEDULED") {
+      if (!scheduledAt) {
+        setErrorMessage("Please select a publish date and time for this scheduled post.");
+        setIsSaving(false);
+        return;
+      }
+      const parsedSchedule = new Date(scheduledAt);
+      if (Number.isNaN(parsedSchedule.getTime())) {
+        setErrorMessage("Please select a valid scheduled date and time.");
+        setIsSaving(false);
+        return;
+      }
+      if (parsedSchedule.getTime() <= Date.now()) {
+        setErrorMessage("Scheduled publish date and time must be in the future.");
+        setIsSaving(false);
+        return;
+      }
+      scheduledAtIso = parsedSchedule.toISOString();
+    }
+
     const payload = {
       title: title.trim(),
       slug: slug.trim(),
@@ -252,6 +408,7 @@ export function BlogForm({
       featuredImage: featuredImage.trim() || null,
       featuredImageAlt: featuredImageAlt.trim() || null,
       status,
+      scheduledAt: scheduledAtIso,
       seoTitle: seoTitle.trim() || null,
       metaDescription: metaDescription.trim() || null,
       canonicalUrl: canonicalUrl.trim() || null,
@@ -279,7 +436,11 @@ export function BlogForm({
       }
 
       setSuccessMessage(
-        isEditMode ? "Post updated successfully!" : "Post created and saved successfully!"
+        status === "SCHEDULED" && scheduledAt
+          ? `Post scheduled to auto-publish on ${formatScheduledDisplay(scheduledAt)}!`
+          : isEditMode
+          ? "Post updated successfully!"
+          : "Post created and saved successfully!"
       );
 
       if (!isEditMode && data.post?.id) {
@@ -297,6 +458,7 @@ export function BlogForm({
   };
 
   return (
+    <>
     <form onSubmit={handleSubmit} className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Top Header Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
@@ -318,7 +480,18 @@ export function BlogForm({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-end sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
+          {!isEditMode && (
+            <button
+              type="button"
+              onClick={() => setIsXmlModalOpen(true)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-slate-200 hover:border-emerald-300 text-slate-700 hover:text-emerald-700 text-xs font-semibold shadow-2xs transition-colors cursor-pointer"
+            >
+              <FileCode2 className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Import from XML</span>
+            </button>
+          )}
+
           {slug && (
             <a
               href={`/blog/${slug}`}
@@ -336,11 +509,59 @@ export function BlogForm({
             disabled={isSaving}
             className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer disabled:opacity-50"
           >
-            {isSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-            <span>{isSaving ? "Saving..." : isEditMode ? "Update Post" : "Publish Post"}</span>
+            {isSaving ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : status === "SCHEDULED" ? (
+              <Calendar className="w-4 h-4" />
+            ) : (
+              <Save className="w-4 h-4" />
+            )}
+            <span>
+              {isSaving
+                ? "Saving..."
+                : status === "SCHEDULED"
+                ? isEditMode
+                  ? "Update Schedule"
+                  : "Schedule Post"
+                : status === "DRAFT"
+                ? isEditMode
+                  ? "Update Draft"
+                  : "Save Draft"
+                : isEditMode
+                ? "Update Post"
+                : "Publish Post"}
+            </span>
           </button>
         </div>
       </div>
+
+      {/* XML Import Populated Status Banner */}
+      {importedXmlBanner && (
+        <div className="p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-200 text-emerald-900 text-xs flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <FileCode2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>
+              Imported fields from <strong>{importedXmlBanner.fileName}</strong> as{" "}
+              <strong>Draft</strong>
+              {importedXmlBanner.createdCategories > 0 || importedXmlBanner.createdTags > 0
+                ? ` (created ${importedXmlBanner.createdCategories} new ${
+                    importedXmlBanner.createdCategories === 1 ? "category" : "categories"
+                  } & ${importedXmlBanner.createdTags} new ${
+                    importedXmlBanner.createdTags === 1 ? "tag" : "tags"
+                  })`
+                : ""}
+              . Review and click <strong>Save Draft</strong>, schedule, or publish when ready.
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setImportedXmlBanner(null)}
+            className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-900 underline cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Messages */}
       {errorMessage && (
@@ -445,6 +666,7 @@ export function BlogForm({
             </div>
 
             <RichTextEditor
+              key={editorKey}
               value={content}
               onChange={setContent}
               placeholder="Start drafting your article..."
@@ -507,12 +729,16 @@ export function BlogForm({
             <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Publish Settings</h3>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+              <label
+                htmlFor="post-publication-status"
+                className="block text-xs font-semibold text-slate-700 mb-1.5"
+              >
                 Publication Status
               </label>
               <select
+                id="post-publication-status"
                 value={status}
-                onChange={(e) => setStatus(e.target.value as any)}
+                onChange={(e) => handleStatusChange(e.target.value as any)}
                 className="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer"
               >
                 <option value="DRAFT">Draft (Unpublished)</option>
@@ -522,15 +748,85 @@ export function BlogForm({
               </select>
             </div>
 
+            {/* Date & Time Picker when Scheduled is selected */}
+            {status === "SCHEDULED" && (
+              <div className="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200/80 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <label
+                    htmlFor="post-scheduled-at"
+                    className="text-xs font-semibold text-indigo-950 flex items-center gap-1.5"
+                  >
+                    <Calendar className="w-3.5 h-3.5 text-indigo-600" />
+                    <span>Schedule Date &amp; Time *</span>
+                  </label>
+                </div>
+
+                <input
+                  id="post-scheduled-at"
+                  type="datetime-local"
+                  value={scheduledAt}
+                  min={minDateTime || undefined}
+                  onChange={(e) => setScheduledAt(e.target.value)}
+                  required={status === "SCHEDULED"}
+                  className="w-full px-3 py-2 bg-white border border-indigo-200 rounded-lg text-xs font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 shadow-2xs cursor-pointer"
+                />
+
+                {/* Quick schedule presets */}
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => applySchedulePreset("1h")}
+                    className="px-2 py-1 rounded-md bg-white hover:bg-indigo-100/70 border border-indigo-200/80 text-[10px] font-semibold text-indigo-700 transition-colors cursor-pointer"
+                  >
+                    In 1 hour
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applySchedulePreset("tomorrow")}
+                    className="px-2 py-1 rounded-md bg-white hover:bg-indigo-100/70 border border-indigo-200/80 text-[10px] font-semibold text-indigo-700 transition-colors cursor-pointer"
+                  >
+                    Tomorrow 9:00 AM
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applySchedulePreset("nextWeek")}
+                    className="px-2 py-1 rounded-md bg-white hover:bg-indigo-100/70 border border-indigo-200/80 text-[10px] font-semibold text-indigo-700 transition-colors cursor-pointer"
+                  >
+                    Next Week
+                  </button>
+                </div>
+
+                <p className="text-[11px] text-indigo-800/80 leading-relaxed flex items-start gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
+                  <span>
+                    Uses your local timezone. The post will automatically go live on the selected date and time.
+                  </span>
+                </p>
+              </div>
+            )}
+
             <div className="text-[11px] text-slate-600 bg-slate-50 p-3 rounded-lg border border-slate-200">
               {status === "PUBLISHED" ? (
                 <span className="text-emerald-700 font-medium flex items-center gap-1.5">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Live on https://saviora.app/blog
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" /> Live on https://saviora.app/blog
                 </span>
+              ) : status === "SCHEDULED" ? (
+                scheduledAt ? (
+                  <span className="text-indigo-700 font-medium flex items-start gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
+                    <span>
+                      Auto-publishes on <strong>{formatScheduledDisplay(scheduledAt)}</strong>
+                    </span>
+                  </span>
+                ) : (
+                  <span className="text-amber-700 font-medium">
+                    Select a future date and time above to schedule this post.
+                  </span>
+                )
               ) : status === "DRAFT" ? (
                 <span className="text-slate-500">Saved only inside admin CMS.</span>
               ) : (
-                <span className="text-amber-700">Scheduled / Archived.</span>
+                <span className="text-slate-600">Archived and hidden from public blog.</span>
               )}
             </div>
           </div>
@@ -724,7 +1020,7 @@ export function BlogForm({
             </div>
 
             <div className="max-h-48 overflow-y-auto space-y-1.5 pr-1">
-              {availableCategories.map((cat) => (
+              {categoriesList.map((cat) => (
                 <label
                   key={cat.id}
                   className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-slate-50 text-xs text-slate-700 cursor-pointer select-none"
@@ -749,7 +1045,7 @@ export function BlogForm({
             </h3>
 
             <div className="flex flex-wrap gap-1.5">
-              {availableTags.map((tag) => {
+              {tagsList.map((tag) => {
                 const active = selectedTags.includes(tag.id);
                 return (
                   <button
@@ -770,6 +1066,20 @@ export function BlogForm({
           </div>
         </div>
       </div>
+
     </form>
+
+      {/* XML Import Modal */}
+      {!isEditMode && (
+        <ImportXmlModal
+          isOpen={isXmlModalOpen}
+          onClose={() => setIsXmlModalOpen(false)}
+          availableCategories={categoriesList}
+          availableTags={tagsList}
+          onPopulateForm={handlePopulateFromXml}
+          onTaxonomyUpdated={handleTaxonomyUpdated}
+        />
+      )}
+    </>
   );
 }

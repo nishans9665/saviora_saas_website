@@ -12,12 +12,12 @@ export function Hero() {
   const [isDemoOpen, setIsDemoOpen] = useState(false);
 
   return (
-    <section className="relative pt-22 sm:pt-24 lg:pt-22 xl:pt-24 pb-12 lg:pb-16 overflow-hidden bg-white dark:bg-slate-950">
+    <section className="relative pt-22 sm:pt-24 lg:pt-22 xl:pt-24 pb-12 lg:pb-16 overflow-hidden bg-gradient-to-b from-white via-white via-80% to-[#F8FAFC] dark:from-slate-950 dark:via-slate-950 dark:to-slate-950">
 
-      {/* Subtle Background Radial Glow */}
-      <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden z-0">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-[1400px] h-[520px] bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(34,197,94,0.10),transparent_75%)] dark:bg-[radial-gradient(ellipse_75%_55%_at_50%_0%,rgba(34,197,94,0.14),transparent_75%)]" />
-        <div className="absolute top-10 -left-20 w-[420px] h-[420px] bg-emerald-400/8 dark:bg-emerald-500/10 rounded-full blur-[110px] pointer-events-none" />
+      {/* Subtle Full-Bleed Background Radial Glow (no hard box edges) */}
+      <div className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden z-0" aria-hidden="true">
+        <div className="absolute inset-x-0 top-0 h-[560px] bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(34,197,94,0.09),transparent_70%)] dark:bg-[radial-gradient(ellipse_60%_50%_at_50%_0%,rgba(34,197,94,0.13),transparent_70%)]" />
+        <div className="absolute -top-12 -left-24 w-[480px] h-[480px] bg-emerald-400/8 dark:bg-emerald-500/10 rounded-full blur-[120px]" />
       </div>
 
       <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -127,12 +127,13 @@ export function Hero() {
           {/* RIGHT COLUMN: Mobile + Laptop Devices Smart View */}
           {/* ==================================================== */}
           <div className="lg:col-span-7 xl:col-span-7 relative flex items-center justify-center lg:justify-end mt-6 lg:mt-0 lg:pl-4 xl:pl-6">
-            {/* Soft Airy Radial Emerald Backdrop Glow */}
+            {/* Soft Airy Radial Backdrop Glow (fades fully to transparent well inside bounds) */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.9 }}
+              initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[340px] sm:w-[520px] md:w-[620px] lg:w-[580px] xl:w-[700px] h-[300px] sm:h-[440px] md:h-[520px] lg:h-[480px] xl:h-[560px] bg-[radial-gradient(ellipse_65%_60%_at_55%_50%,rgba(34,197,94,0.14),rgba(238,146,41,0.06)_55%,transparent_80%)] dark:bg-[radial-gradient(ellipse_65%_60%_at_55%_50%,rgba(34,197,94,0.18),rgba(238,146,41,0.06)_55%,transparent_80%)] pointer-events-none -z-0"
+              aria-hidden="true"
+              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[440px] sm:w-[640px] md:w-[740px] lg:w-[720px] xl:w-[860px] h-[380px] sm:h-[540px] md:h-[620px] lg:h-[600px] xl:h-[680px] rounded-full blur-2xl bg-[radial-gradient(circle_at_50%_50%,rgba(34,197,94,0.11)_0%,rgba(238,146,41,0.05)_38%,transparent_68%)] dark:bg-[radial-gradient(circle_at_50%_50%,rgba(34,197,94,0.15)_0%,rgba(238,146,41,0.05)_38%,transparent_68%)] pointer-events-none -z-0"
             />
 
             {/* Anchored Composite Stage: Laptop Primary + Angled Foreground Phone */}
