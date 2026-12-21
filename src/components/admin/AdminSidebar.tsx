@@ -73,13 +73,6 @@ export function AdminSidebar({ currentAdmin }: AdminSidebarProps) {
       visible: isSuperAdmin,
     },
     {
-      name: "Website Settings",
-      href: "/admin/settings",
-      icon: Settings,
-      exact: false,
-      visible: isAdminOrSuper,
-    },
-    {
       name: "Activity Logs",
       href: "/admin/activity-logs",
       icon: Activity,

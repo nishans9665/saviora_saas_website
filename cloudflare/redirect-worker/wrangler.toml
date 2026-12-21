@@ -1,0 +1,22 @@
+name = "saviora-edge-redirects"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+# Route all traffic for the retired testing subdomain directly to the Worker
+routes = [
+  { pattern = "dashboard.saviora.app/*", zone_name = "saviora.app" }
+]
+
+[vars]
+PRIMARY_ORIGIN = "https://saviora.app"
+MANIFEST_API_URL = "https://saviora.app/api/redirects/edge-manifest"
+DEFAULT_RETIRED_STATUS = "410"
+
+# Bind a Cloudflare KV namespace for instant zero-origin-latency rule sync from Saviora CMS:
+# 1. Run: npx wrangler kv namespace create SAVIORA_REDIRECTS_KV
+# 2. Uncomment below and paste the generated namespace ID
+# 3. Add CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and CLOUDFLARE_KV_NAMESPACE_ID to Saviora .env
+#
+# [[kv_namespaces]]
+# binding = "SAVIORA_REDIRECTS_KV"
+# id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
