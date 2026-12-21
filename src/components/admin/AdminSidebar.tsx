@@ -16,6 +16,7 @@ import {
   LogOut,
   ChevronLeft,
   ChevronRight,
+  ChevronDown,
   ExternalLink,
   Shield,
   Menu,
@@ -32,6 +33,14 @@ export function AdminSidebar({ currentAdmin }: AdminSidebarProps) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const isSettingsRoute = pathname.startsWith("/admin/settings");
+  const [settingsMenuOpen, setSettingsMenuOpen] = useState(isSettingsRoute);
+
+  const settingsSubmenu = [
+    { name: "General Settings", href: "/admin/settings?tab=general", matchPath: "/admin/settings", tab: "general" },
+    { name: "SEO Settings", href: "/admin/settings?tab=seo", matchPath: "/admin/settings", tab: "seo" },
+    { name: "URL Redirects", href: "/admin/settings/redirects", matchPath: "/admin/settings/redirects", tab: null },
+  ];
 
   const isSuperAdmin = currentAdmin.role === "SUPER_ADMIN";
   const isAdminOrSuper = currentAdmin.role === "SUPER_ADMIN" || currentAdmin.role === "ADMIN";
@@ -178,6 +187,81 @@ export function AdminSidebar({ currentAdmin }: AdminSidebarProps) {
               </Link>
             );
           })}
+
+          {/* Website Settings Collapsible Group */}
+          {isAdminOrSuper && (
+            <div className="pt-1">
+              {collapsed ? (
+                <Link
+                  href="/admin/settings"
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex items-center justify-center px-3 py-2.5 rounded-xl text-xs font-medium transition-all group ${
+                    isSettingsRoute
+                      ? "bg-emerald-600 text-white font-semibold shadow-xs"
+                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                  }`}
+                  title="Website Settings"
+                >
+                  <Settings
+                    className={`w-4 h-4 flex-shrink-0 ${
+                      isSettingsRoute ? "text-white" : "text-slate-400 group-hover:text-emerald-600"
+                    }`}
+                  />
+                </Link>
+              ) : (
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => setSettingsMenuOpen((prev) => !prev)}
+                    className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer group ${
+                      isSettingsRoute
+                        ? "bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200/70"
+                        : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <Settings
+                        className={`w-4 h-4 flex-shrink-0 ${
+                          isSettingsRoute ? "text-emerald-600" : "text-slate-400 group-hover:text-emerald-600"
+                        }`}
+                      />
+                      <span>Website Settings</span>
+                    </span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                        settingsMenuOpen || isSettingsRoute ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
+
+                  {(settingsMenuOpen || isSettingsRoute) && (
+                    <div className="mt-1 ml-4 pl-3 border-l border-slate-200 space-y-0.5">
+                      {settingsSubmenu.map((sub) => {
+                        const subActive =
+                          sub.matchPath === "/admin/settings/redirects"
+                            ? pathname.startsWith("/admin/settings/redirects")
+                            : pathname === "/admin/settings" && sub.tab === "general";
+                        return (
+                          <Link
+                            key={sub.href}
+                            href={sub.href}
+                            onClick={() => setMobileOpen(false)}
+                            className={`block px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
+                              subActive
+                                ? "bg-emerald-600 text-white font-semibold shadow-2xs"
+                                : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+                            }`}
+                          >
+                            {sub.name}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
         </nav>
 
         {/* User Card & Logout Footer */}
