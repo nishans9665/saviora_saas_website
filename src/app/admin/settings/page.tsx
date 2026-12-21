@@ -10,7 +10,11 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function AdminSettingsPage() {
+export default async function AdminSettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
   const currentAdmin = await getCurrentAdmin();
   if (!currentAdmin) {
     redirect("/login-admin");
@@ -67,6 +71,13 @@ export default async function AdminSettingsPage() {
       </div>
 
       <SettingsClient
+        initialTab={
+          (["general", "seo", "blog", "contact", "system"].includes(
+            (await searchParams)?.tab || ""
+          )
+            ? ((await searchParams).tab as "general" | "seo" | "blog" | "contact" | "system")
+            : "general")
+        }
         initialSettings={settingsMap}
         systemInfo={{
           activeSessions: activeSessionsCount,

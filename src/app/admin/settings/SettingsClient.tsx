@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Globe,
   Share2,
@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 interface SettingsClientProps {
+  initialTab?: "general" | "seo" | "blog" | "contact" | "system";
   initialSettings: Record<string, { value: any; group: string }>;
   systemInfo: {
     activeSessions: number;
@@ -25,12 +26,17 @@ interface SettingsClientProps {
 }
 
 export default function SettingsClient({
+  initialTab = "general",
   initialSettings,
   systemInfo,
 }: SettingsClientProps) {
   const [activeTab, setActiveTab] = useState<
     "general" | "seo" | "blog" | "contact" | "system"
-  >("general");
+  >(initialTab);
+
+  useEffect(() => {
+    setActiveTab(initialTab);
+  }, [initialTab]);
 
   // Form state
   const [settings, setSettings] = useState<Record<string, any>>(() => {

@@ -44,7 +44,8 @@ model AdminUser {
   authoredHelpArticles HelpArticle[]
   assignedLeads ContactLead[] @relation("AssignedAdminLeads")
   leadNotes    LeadNote[]
-  auditLogs    AuditLog[]
+  auditLogs        AuditLog[]
+  createdRedirects UrlRedirect[]
 
   @@index([email])
   @@index([role])
@@ -314,4 +315,36 @@ model HelpArticleView {
 
   @@index([articleId, viewedAt])
   @@map("help_article_views")
+}
+
+// ============================================================================
+// URL Redirect Manager (301 / 302 / 410 SEO Redirects)
+// ============================================================================
+
+enum RedirectStatus {
+  ACTIVE
+  DISABLED
+}
+
+model UrlRedirect {
+  id             String         @id @default(cuid())
+  sourceHost     String         @default("*") @map("source_host") @db.VarChar(120)
+  sourcePath     String         @map("source_path") @db.VarChar(500)
+  destinationUrl String         @map("destination_url") @db.VarChar(1000)
+  redirectType   Int            @default(301) @map("redirect_type")
+  status         RedirectStatus @default(ACTIVE)
+  preserveQuery  Boolean        @default(false) @map("preserve_query")
+  notes          String?        @db.VarChar(500)
+  hitCount       Int            @default(0) @map("hit_count")
+  createdById    String?        @map("created_by_id")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  createdBy      AdminUser?     @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([sourceHost, sourcePath])
+  @@index([status, sourceHost])
+  @@index([redirectType])
+  @@index([createdAt])
+  @@map("url_redirects")
 }
